@@ -21,6 +21,8 @@ export interface FakeTapoState {
   /** Leistung in W */
   power: number;
   hasMeter: boolean;
+  /** Fehlercode auf get_energy_usage ohne Messung (Firmware-abhängig) */
+  noMeterCode: number;
   /** Antwortet gar nicht (für Timeouts) */
   hang: boolean;
   /** Antwortet auf handshake1 mit diesem Status */
@@ -61,6 +63,7 @@ const DEFAULT_STATE: FakeTapoState = {
   on: false,
   power: 35,
   hasMeter: true,
+  noMeterCode: -1001,
   hang: false,
   handshakeStatus: 200,
 };
@@ -188,7 +191,7 @@ function execute(payload: { method: string; params?: { device_on?: boolean } }, 
     case "get_device_info":
       return { error_code: 0, result: { device_on: state.on, model: "P110" } };
     case "get_energy_usage":
-      if (!state.hasMeter) return { error_code: -1001 };
+      if (!state.hasMeter) return { error_code: state.noMeterCode };
       return { error_code: 0, result: { current_power: state.on ? state.power * 1000 : 0 } };
     case "set_device_info":
       state.on = payload.params?.device_on === true;

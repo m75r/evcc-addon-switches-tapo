@@ -1,7 +1,7 @@
 {
   "id": "switches-tapo",
   "name": { "de": "Tapo-Steckdosen", "en": "Tapo smart plugs" },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": {
     "de": "Tapo-Steckdosen über evcc schalten; Schalter in „Verbraucher“",
     "en": "Switch Tapo smart plugs through evcc; buttons in “Consumers”"

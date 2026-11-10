@@ -1,6 +1,6 @@
 {
   "name": "evcc-addon-switches-tapo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Tapo smart plugs addon for evcc-addons: KLAP gateway, dialog and buttons for consumers",

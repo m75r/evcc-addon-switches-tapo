@@ -42,8 +42,8 @@ export interface TapoClientOptions {
 const TIMEOUT_MS = 5000;
 /** Sitzung abgelaufen bzw. Kommunikationsfehler: neu anmelden und einmal wiederholen */
 const SESSION_CODES = new Set([9999, 1003]);
-/** Gerät ohne Messung (P100) */
-const NO_METER_CODE = -1001;
+/** Gerät ohne Messung (P100): ältere Firmware -1001, neuere (z. B. 1.4.6) -1002 „unbekannte Methode“ */
+const NO_METER_CODES = new Set([-1001, -1002]);
 export const KLAP_HINT =
   "Verbindung fehlgeschlagen (nur Tapo-Firmware mit KLAP-Protokoll wird unterstützt)";
 
@@ -75,7 +75,7 @@ export class TapoClient implements SwitchDevice {
       const milliwatt = typeof usage.current_power === "number" ? usage.current_power : 0;
       return { power: milliwatt / 1000, hasMeter: true };
     } catch (err) {
-      if (err instanceof TapoStatusError && err.code === NO_METER_CODE) {
+      if (err instanceof TapoStatusError && NO_METER_CODES.has(err.code)) {
         return { power: null, hasMeter: false };
       }
       throw err;

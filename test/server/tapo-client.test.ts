@@ -37,9 +37,15 @@ describe("TapoClient", () => {
     expect(tapo.handshakes).toBe(1);
   });
 
-  it("erkennt Steckdosen ohne Messung (-1001)", async () => {
-    tapo.state.hasMeter = false;
+  // -1001: ältere Firmware; -1002: P100 mit Firmware 1.4.6 („unbekannte Methode“)
+  it.each([-1001, -1002])("erkennt Steckdosen ohne Messung (%i)", async (code) => {
+    Object.assign(tapo.state, { hasMeter: false, noMeterCode: code });
     expect(await client().getState()).toEqual({ on: true, power: null, hasMeter: false });
+  });
+
+  it("meldet andere Fehler von get_energy_usage weiter", async () => {
+    Object.assign(tapo.state, { hasMeter: false, noMeterCode: -1003 });
+    await expect(client().getState()).rejects.toThrow("Tapo-Fehler -1003 bei get_energy_usage");
   });
 
   it("meldet falsche Zugangsdaten mit KLAP-Hinweis", async () => {
