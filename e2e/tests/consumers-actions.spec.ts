@@ -65,8 +65,13 @@ test.describe("Kartenaktionen in consumers", () => {
   test("die Modus-Gruppe steht im Kartenkopf rechts vom Titel", async ({ page }) => {
     await openEvcc(page, "#/addons/consumers");
     const card = page.getByTestId(`consumer-switch-${LAMP}`);
-    const title = await card.getByTestId("consumer-title").boundingBox();
-    const group = await card.getByTestId(`consumer-mode-${LAMP}`).boundingBox();
+    const titleLocator = card.getByTestId("consumer-title");
+    const groupLocator = card.getByTestId(`consumer-mode-${LAMP}`);
+    // boundingBox() wartet nicht auf Sichtbarkeit und liefert sonst null, solange die Karte rendert
+    await expect(titleLocator).toBeVisible();
+    await expect(groupLocator).toBeVisible();
+    const title = await titleLocator.boundingBox();
+    const group = await groupLocator.boundingBox();
     expect(title).not.toBeNull();
     expect(group).not.toBeNull();
     if (!title || !group) return;
